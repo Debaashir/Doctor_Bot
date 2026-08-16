@@ -49,12 +49,6 @@ class AppointmentState(StatesGroup):
 
 class BroadcastState(StatesGroup):
     waiting_message = State()
-class AppointmentState(StatesGroup):
-    waiting_name = State()
-    waiting_phone = State()
-    waiting_comment = State()
-
-    
 
 
 # =========================================================
@@ -191,6 +185,7 @@ async def is_admin_user(telegram_id: int) -> bool:
 
     return False
 
+
 async def is_admin(message: Message) -> bool:
     return await is_admin_user(message.from_user.id)
 
@@ -302,7 +297,7 @@ async def admin_panel(message: Message):
 
 
 # =========================================================
-# АДМИН — ЗАЯВКИ
+# АДМИН — РАССЫЛКА
 # =========================================================
 
 @dp.message(F.text == "📢 Рассылка")
@@ -402,7 +397,12 @@ async def broadcast_send(
         f"Не удалось отправить: {failed_count}",
         reply_markup=admin_keyboard,
     )
-    
+
+
+# =========================================================
+# АДМИН — ЗАЯВКИ
+# =========================================================
+
 @dp.message(F.text == "📋 Заявки")
 async def admin_appointments(message: Message):
     if not await is_admin(message):
@@ -473,7 +473,7 @@ async def admin_appointments(message: Message):
 
             buttons = []
 
-            #            # Кнопки для ожидающей заявки
+            # Кнопки для ожидающей заявки
             if status == "pending":
                 buttons.append(
                     [
@@ -534,8 +534,6 @@ async def admin_appointments(message: Message):
                 reply_markup=reply_markup,
             )
 
-        
-
     except Exception as error:
         print(
             "ADMIN APPOINTMENTS ERROR:",
@@ -582,6 +580,7 @@ async def administrators_menu(message: Message):
         "к административной панели.",
         reply_markup=keyboard,
     )
+
 
 # =========================================================
 # НАЧАЛО ЗАПИСИ
@@ -1043,7 +1042,8 @@ async def admin_reject(
             show_alert=True,
         )
 
-        # =========================================================
+
+# =========================================================
 # АДМИН — ОТМЕНА ЗАПИСИ
 # =========================================================
 
@@ -1111,90 +1111,6 @@ async def admin_cancel_appointment(
         await callback.answer(
             "Не удалось отменить запись.",
             show_alert=True,
-        )
-
-
-        # =========================================================
-# МОИ ЗАПИСИ
-# =========================================================
-
-
-    try:
-        appointments = await api_get(
-            f"/appointments/user/{message.from_user.id}"
-        )
-
-        if not appointments:
-            await message.answer(
-                "📅 У вас пока нет заявок.",
-                reply_markup=main_keyboard,
-            )
-            return
-
-        for appointment in appointments:
-            appointment_id = appointment.get("id")
-            status = appointment.get("status", "pending")
-
-            status_text = {
-                "pending": "⏳ Ожидает подтверждения",
-                "confirmed": "✅ Подтверждена",
-                "rejected": "❌ Отклонена",
-                "cancelled": "🚫 Отменена",
-            }.get(
-                status,
-                status,
-            )
-
-            text = (
-                f"📋 Заявка #{appointment_id}\n\n"
-                f"📅 Дата: {appointment.get('date', '—')}\n"
-                f"💬 Комментарий: "
-                f"{appointment.get('comment') or 'нет'}\n\n"
-                f"Статус: {status_text}"
-            )
-            
-
-            buttons = []
-
-            # Клиент может отменить активную заявку
-            if status in {
-                "pending",
-                "confirmed",
-            }:
-                buttons.append([
-                    InlineKeyboardButton(
-                        text="❌ Отменить запись",
-                        callback_data=(
-                            f"client_cancel:{appointment_id}"
-                        ),
-                    )
-                ])
-                
-
-            keyboard = (
-                InlineKeyboardMarkup(
-                    inline_keyboard=buttons
-                )
-                if buttons
-                else None
-            )
-
-            await message.answer(
-                text,
-                reply_markup=keyboard,
-            )
-
-        await message.answer(
-    "Выберите нужное действие:",
-    reply_markup=main_keyboard,
-)
-
-    except Exception as error:
-        print("MY APPOINTMENTS ERROR:", error)
-
-        await message.answer(
-            "⚠️ Не удалось получить ваши записи.",
-            reply_markup=main_keyboard,
         )
 
 
@@ -1268,9 +1184,6 @@ async def client_cancel_appointment(
             show_alert=True,
         )
 
-# =========================================================
-# О ВРАЧЕ
-# =========================================================
 
 # =========================================================
 # МОИ ЗАПИСИ
@@ -1280,13 +1193,6 @@ async def client_cancel_appointment(
 async def my_appointments(message: Message):
     try:
         appointments = await api_get(
-            f"/appointments/user/{message.from_user.id}"
-        )
-        
-        
-
-        if not appointments:
-            appointments = await api_get(
             f"/appointments/user/{message.from_user.id}"
         )
 
@@ -1341,8 +1247,6 @@ async def my_appointments(message: Message):
                 reply_markup=keyboard,
             )
 
-        
-
     except Exception as error:
         print(
             "MY APPOINTMENTS ERROR:",
@@ -1353,6 +1257,11 @@ async def my_appointments(message: Message):
             "⚠️ Не удалось получить ваши записи.",
             reply_markup=main_keyboard,
         )
+
+
+# =========================================================
+# О ВРАЧЕ
+# =========================================================
 
 @dp.message(F.text == "👨‍⚕️ О враче")
 async def about_doctor(
@@ -1416,7 +1325,9 @@ async def reviews_handler(
         "👉 https://t.me/+nSVLOqmJw8U1ZjEy",
         reply_markup=main_keyboard,
     )
-    # =========================================================
+
+
+# =========================================================
 # АДМИН — СПИСОК ПОЛЬЗОВАТЕЛЕЙ ДЛЯ НАЗНАЧЕНИЯ
 # =========================================================
 
@@ -1610,6 +1521,7 @@ async def admin_back(callback: CallbackQuery):
 
     await callback.answer()
 
+
 # =========================================================
 # НАЗНАЧИТЬ АДМИНИСТРАТОРА
 # =========================================================
@@ -1670,7 +1582,8 @@ async def make_admin(
             show_alert=True,
         )
 
-        # =========================================================
+
+# =========================================================
 # СНЯТЬ ПРАВА АДМИНИСТРАТОРА
 # =========================================================
 
@@ -1726,6 +1639,7 @@ async def remove_admin(
             "⚠️ Не удалось снять права.",
             show_alert=True,
         )
+
 
 # =========================================================
 # ЗАПУСК
